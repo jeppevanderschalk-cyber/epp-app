@@ -23,10 +23,10 @@ try{
   await page.getByLabel('Aantekening of advies',{exact:true}).fill('Trainer adviseert: aandacht voor houding.');await page.getByRole('button',{name:'Aantekening opslaan',exact:true}).click();await page.getByText('Aantekening online opgeslagen.',{exact:true}).waitFor();
   assert.equal(calls.find(c=>c.action==='journal_add').trainingId,'training-one');
   await page.getByLabel('Dagboek toevoegen aan persoonlijke PDF').check();
-  const downloading=page.waitForEvent('download');await page.getByRole('button',{name:'PDF per schutter downloaden',exact:true}).click();const download=await downloading;await download.saveAs('/private/tmp/epp-training-personal-'+width+'.pdf');
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:'/private/tmp/epp-training-results-'+width+'.png',fullPage:true});
+  const downloading=page.waitForEvent('download');await page.getByRole('button',{name:'PDF per schutter downloaden',exact:true}).click();const download=await downloading;await download.saveAs(tmpdir()+'/epp-training-personal-'+width+'.pdf');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:tmpdir()+'/epp-training-results-'+width+'.png',fullPage:true});
   await page.getByLabel('Resultaten van schutter',{exact:true}).selectOption('');assert.equal(await page.getByLabel('Aantekening of advies',{exact:true}).count(),0);
-  const all=page.waitForEvent('download');await page.getByRole('button',{name:'PDF met alle standen en resultaten downloaden',exact:true}).click();await (await all).saveAs('/private/tmp/epp-training-all-'+width+'.pdf');
+  const all=page.waitForEvent('download');await page.getByRole('button',{name:'PDF met alle standen en resultaten downloaden',exact:true}).click();await (await all).saveAs(tmpdir()+'/epp-training-all-'+width+'.pdf');
   await page.evaluate(()=>testRoot.render(h('div',{className:'app'},h('style',null,CSS),h('main',{className:'main'},h(RoundInput,{maxV:50,onAdd:(score,details)=>savedRounds.push({score,details})})))));
   await page.getByLabel('Notitie bij score (optioneel)').fill('Storing tijdens de ronde');await page.getByLabel('Rondescore',{exact:true}).fill('0');await page.getByRole('button',{name:'Ronde opslaan',exact:true}).click();assert.equal((await page.evaluate(()=>savedRounds))[0].details.note,'Storing tijdens de ronde');
   assert.deepEqual(errors,[]);await page.close();console.log('PASS '+width+': saved scores, diary, personal/full PDF, score notes');

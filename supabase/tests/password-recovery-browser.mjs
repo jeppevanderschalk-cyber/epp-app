@@ -1,8 +1,9 @@
+import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {resolve,extname} from 'node:path';
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'/private/tmp/epp-audit-tools/node_modules/playwright/index.mjs');
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||tmpdir()+'/epp-audit-tools/node_modules/playwright/index.mjs');
 const root=resolve(import.meta.dirname,'../..');
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;const file=resolve(root,'.'+(path==='/'?'/index.html':path));if(!file.startsWith(root+'/'))throw Error();res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'})[extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -28,7 +29,7 @@ try{
   assert.equal((await page.evaluate(()=>requests.at(-1))).identifier,'test@example.invalid');
   assert.equal((await page.evaluate(()=>requests.at(-1))).action,'request_password_help');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  if(width===390)await page.screenshot({path:'/private/tmp/epp-help-confirmation-390.png'});
+  if(width===390)await page.screenshot({path:tmpdir()+'/epp-help-confirmation-390.png'});
   await page.getByRole('button',{name:'Terug naar inloggen',exact:true}).click();
   await page.goto(url+'/#wachtwoord-herstellen='+'a'.repeat(64));
   await page.getByRole('dialog').waitFor();assert.equal(new URL(page.url()).hash,'');
