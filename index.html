@@ -3,7 +3,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-DErUXmJD6jIbUEi6ZW8j5zP2cqiBaGZOpuOUefSJrX8=' 'sha256-sbGqt8rFB4aZRxYOmTbpFx2JX+W0IQe1PiorCFtrOuQ=' 'sha256-EEfA59rVaB6+sCnC2T73PWNA6XeRDgBXtG0QkBT3zaU=' 'sha256-fePTOm1gpoKiDMvLXfQHF1U2xbGhBBuWcbzcQUmNaYs=' 'sha256-sVLqZk36Uy3rznKUapbpZYxF9JZz6CKLFZhH4DjZu4Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://nnsozxjkltcnexqpnwia.supabase.co; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-DErUXmJD6jIbUEi6ZW8j5zP2cqiBaGZOpuOUefSJrX8=' 'sha256-+Wkz3ZWbyU564t/DSJdPMpi39SJuYDeN5wPJ+0SmYIE=' 'sha256-EEfA59rVaB6+sCnC2T73PWNA6XeRDgBXtG0QkBT3zaU=' 'sha256-fePTOm1gpoKiDMvLXfQHF1U2xbGhBBuWcbzcQUmNaYs=' 'sha256-zD2DSfbqgASAe6FlDDskKhtWOF20YXIQzkAODmiEcZI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://nnsozxjkltcnexqpnwia.supabase.co; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>EPP</title>
@@ -119,7 +119,7 @@
 <script src="password-recovery.js?v=20261124-solo-help"></script>
 <script src="password-help-ui.js?v=1"></script>
 <script src="phone-push.js?v=1"></script>
-<script src="app-experience.js?v=8f5919232c06"></script>
+<script src="app-experience.js?v=egress-8f5919232c06"></script>
 <script src="training-store.js?v=empty-records-2"></script>
 <script src="score-ranking.js?v=minutes-seconds-1"></script>
 <script src="publication-ui.js?v=consent-capacity-1"></script>
@@ -187,7 +187,7 @@ var EPP_SESSION_KEY='epp-session-v2';
 function eppSession(){try{if(!sessionStorage.getItem(EPP_SESSION_KEY)&&localStorage.getItem(EPP_SESSION_KEY))sessionStorage.setItem(EPP_SESSION_KEY,localStorage.getItem(EPP_SESSION_KEY));localStorage.removeItem(EPP_SESSION_KEY);return JSON.parse(sessionStorage.getItem(EPP_SESSION_KEY)||'null');}catch{return null;}}
 function eppRawCall(fn,payload){
   var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5uc296eGprbHRjbmV4cXBud2lhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk5MDI3MTMsImV4cCI6MjEwNTQ3ODcxM30.xfgh12ksiCiSZGxXsrIF5HIiw6w418cECT476mBrUp0';
-  return fetch('https://nnsozxjkltcnexqpnwia.supabase.co/functions/v1/'+fn,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)}).then(async function(r){var d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'server_fout');return d;});
+  return fetch('https://nnsozxjkltcnexqpnwia.supabase.co/functions/v1/'+fn,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)}).then(async function(r){var d=await r.json();if([402,429,503].includes(r.status))window.eppServiceRetryAt=Date.now()+60000;if(!r.ok||!d.ok)throw new Error(d.error||'server_fout');return d;});
 }
 var eppLoginGateInitialized=false;
 var eppAuthAttempt=0;
@@ -1717,7 +1717,7 @@ const TabLandelijk = ({isTrainer, flash, shooters, eppPassword, setEppPassword, 
     if(!matchId||!canInput){setParticipantLoading(false);return;}
     setParticipantLoading(true);
     const refresh=()=>eppCall(scoringFunction,{clubId:CLUB_ID,action:'match_participants',matchId,discipline}).then(r=>{if(active){setParticipants(r);setParticipantStatus('');}}).catch(e=>{if(active)setParticipantStatus('Deelnemers ophalen mislukt: '+e.message);}).finally(()=>{if(active)setParticipantLoading(false);});
-    refresh();const timer=scoringFunction==='epp-scoring'?eppPoll(refresh,10000):null;
+    refresh();const timer=scoringFunction==='epp-scoring'?eppPoll(refresh,10000,{live:true}):null;
     return()=>{active=false;clearInterval(timer);};
   },[matchId,discipline,canInput,scoringFunction]);
   const [roundId,setRoundId] = React.useState("");
@@ -2866,6 +2866,7 @@ function App({headClubs,onHeadClubChange}={}) {
     if(!ops.length)return true;
     persistQueue();state.busy=true;setSyncStatus("Online opslaan...");
     try{
+      state.remoteVersion=null;
       const result=await eppCall("epp-training",{clubId:CLUB_ID,action:"save",ops});
       const remote=EppStore.decode(result.entities||[]);
       // Preserve edits made while this request was in flight.
@@ -2890,10 +2891,12 @@ function App({headClubs,onHeadClubChange}={}) {
     if(state.hydrated&&canTrain&&EppStore.diff(state.base,latestPayload.current).length)return pushRemote();
     state.busy=true;
     try{
-      const result=await eppCall("epp-training",{clubId:CLUB_ID,action:"load"});
+      const result=await eppCall("epp-training",{clubId:CLUB_ID,action:"load",conditional:true,version:state.hydrated?state.remoteVersion||null:null});
+      if(result.notModified&&state.hydrated)return true;
       const remote=EppStore.decode(result.entities||[]);
       if(!state.hydrated&&(!canTrain||!state.restored)){state.base=remote;applyPayload(remote);persistQueue();}
       else if(!installRemote(remote)){state.hydrated=true;setLoaded(true);return false;}
+      state.remoteVersion=result.version||null;
       state.hydrated=true;setLoaded(true);
       setSyncStatus(EppStore.diff(state.base,latestPayload.current).length?"Invoer wacht op online opslag...":"Online bijgewerkt");
       return true;
@@ -2907,7 +2910,7 @@ function App({headClubs,onHeadClubChange}={}) {
       // Legacy snapshots remain untouched and are never blindly uploaded.
     }catch(e){setSyncStatus("Lokale wachtrij kon niet worden gelezen; houd deze pagina open.");}
     pullRemote();
-    const timer=eppPoll(()=>pullRemote(),10000);
+    const timer=eppPoll(()=>pullRemote(),10000,{live:true});
     const online=()=>pullRemote();
     const unload=e=>{if(canTrain&&EppStore.diff(store.current.base,latestPayload.current).length){persistQueue();e.preventDefault();e.returnValue="";}};
     window.addEventListener("online",online);window.addEventListener("beforeunload",unload);
@@ -3017,7 +3020,7 @@ function App({headClubs,onHeadClubChange}={}) {
       localStorage.setItem(queueKey+"-conflict-"+Date.now(),JSON.stringify({base:store.current.base,wanted:latestPayload.current}));
       const result=await eppCall("epp-training",{clubId:CLUB_ID,action:"load"});
       const remote=EppStore.decode(result.entities||[]);
-      store.current.base=remote;store.current.conflict=false;applyPayload(remote);persistQueue();
+      store.current.remoteVersion=null;store.current.base=remote;store.current.conflict=false;applyPayload(remote);persistQueue();
       setSyncStatus("Online gegevens geladen. Jouw eerdere invoer staat in een lokale herstelkopie.");
     }catch(e){setSyncStatus("Herstel niet uitgevoerd: "+e.message);}
   };

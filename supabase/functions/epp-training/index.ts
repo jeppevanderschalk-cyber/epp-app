@@ -85,6 +85,11 @@ Deno.serve(async req=>{
       return json({...data,entities:ownEntities(data.entities||[])});
     }
     if(body.action==='load'){
+      if(body.conditional===true){
+        const {data,error}=await db.rpc('epp_training_sync_state',{p_actor:actor.id,p_club:actor.club_code,p_since:typeof body.version==='string'?body.version:null});
+        if(error)throw error;
+        return json(data.notModified?data:{...data,entities:ownEntities(data.entities||[])});
+      }
       const all:any[]=[];
       for(let offset=0;;offset+=1000){
         const {data,error}=await db.from(personal?'epp_personal_training_entities':'training_entities').select('kind,entity_id,data').eq(personal?'account_id':'club_code',personal?actor.id:actor.club_code).order('kind').order('entity_id').range(offset,offset+999);
