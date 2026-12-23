@@ -39,8 +39,8 @@ try{
     assert.equal(await group.getByRole('radio',{name:'28 mei 2027 · 09:10 · Vol',exact:true}).isDisabled(),true);
     await group.getByRole('radio',{name:'28 mei 2027 · 09:00',exact:true}).click();
     await page.getByRole('button',{name:'Tijdsloten bevestigen',exact:true}).click();
-    await page.getByText('Je gekozen tijdsloten zijn gereserveerd.',{exact:true}).waitFor();
-    await group.getByRole('radio',{name:'28 mei 2027 · 09:00',exact:true}).getByText('Gereserveerd',{exact:true}).waitFor();
+    await page.getByText('Boeking online bevestigd',{exact:true}).waitFor();
+    await group.getByRole('radio',{name:'28 mei 2027 · 09:00',exact:true}).getByText('Gereserveerd · Standaard',{exact:true}).waitFor();
     assert.equal(await page.getByRole('button',{name:'Gewijzigd slot bevestigen',exact:true}).count(),0,'no change confirmation until another slot is chosen');
     await page.getByRole('status').filter({hasText:/^Gereserveerd$/}).waitFor();
     await page.getByRole('group',{name:'Wedstrijddag pistool',exact:true}).getByRole('button',{name:'29 mei 2027',exact:true}).click();
@@ -50,7 +50,7 @@ try{
     await page.getByRole('group',{name:'Wedstrijddag pistool',exact:true}).getByRole('button',{name:'28 mei 2027',exact:true}).click();
     const oldSlot=group.getByRole('radio',{name:'28 mei 2027 · 09:00',exact:true});
     await oldSlot.getByText('1 vrij',{exact:true}).waitFor();
-    await oldSlot.getByText('Gereserveerd',{exact:true}).waitFor();
+    await oldSlot.getByText('Gereserveerd · Standaard',{exact:true}).waitFor();
     await page.getByRole('group',{name:'Wedstrijddag pistool',exact:true}).getByRole('button',{name:'29 mei 2027',exact:true}).click();
     failure='new row for relation "epp_signup_disciplines" violates check constraint "epp_signup_disciplines_specific_time_check"';
     await page.getByRole('button',{name:'Gewijzigd slot bevestigen',exact:true}).click();
@@ -59,7 +59,7 @@ try{
     assert.equal(choices[0].slotId,'a','failed change keeps old reservation');
     failure=null;
     await page.getByRole('button',{name:'Gewijzigd slot bevestigen',exact:true}).click();
-    await page.getByText('Je gekozen tijdsloten zijn gereserveerd.',{exact:true}).waitFor();
+    await page.getByText('Boeking online bevestigd',{exact:true}).waitFor();
     assert.deepEqual(choices,[{discipline:'pistool',slotId:'b'}]);
     assert.equal(await page.getByRole('radio',{name:'29 mei 2027 · 09:00',exact:true}).getAttribute('aria-checked'),'true');
     assert.equal(slots[0].booked,0,'old booking released after confirmation');

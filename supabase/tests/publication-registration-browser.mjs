@@ -58,7 +58,7 @@ try{
     assert.equal(await page.locator('#loginEmail').isVisible(),true);
     await page.getByRole('button',{name:'Ik heb nog geen account',exact:true}).click();
     await page.getByText('Eigen account aanmaken',{exact:true}).waitFor();
-    assert.equal(await page.getByRole('combobox',{name:'Vereniging',exact:true}).inputValue(),'');
+    assert.equal(await page.getByRole('combobox',{name:'Account voor',exact:true}).inputValue(),'');
     assert.equal(await page.getByRole('button',{name:'Training',exact:true}).count(),0);
     assert.doesNotMatch(await page.locator('#root header').innerText(),/SVBB/);
     assert.deepEqual(sharedDataRequests,[]);

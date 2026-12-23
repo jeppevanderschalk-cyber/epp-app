@@ -208,7 +208,7 @@ const MatchPlanner=({matchId,manage=false})=>{
     const request=++loadRequest.current;
     try{const r=await eppCall('epp-planner',{clubId:CLUB_ID,action:'view',matchId});if(request===loadRequest.current){setView(r);setStatus('');}return r;}catch(e){if(request===loadRequest.current)setStatus(plannerError(e));}
   },[matchId]);
-  React.useEffect(()=>{let active=true;load();const timer=eppPoll(()=>{if(active)load();},10000);return()=>{active=false;clearInterval(timer);};},[load]);
+  React.useEffect(()=>{let active=true;load();const timer=eppPoll(()=>{if(active)load();},10000,{live:true});return()=>{active=false;clearInterval(timer);};},[load]);
   const saved=async(planning=false,cancel=false)=>{
     const latest=await load();
     if(latest){setVersion(v=>v+1);setTarget(null);setStatus('Online opgeslagen');}

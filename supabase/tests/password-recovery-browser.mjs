@@ -20,8 +20,8 @@ try{
   await page.evaluate(()=>{window.ready=true;});
   await page.getByRole('button',{name:'Beheerder om hulp vragen',exact:true}).click();
   await page.getByRole('heading',{name:'Aanvraag ontvangen',exact:true}).waitFor();
-  await page.getByText('Wacht op een tijdelijk wachtwoord van je beheerder.',{exact:true}).waitFor();
-  await page.getByText('Als de ingevulde gegevens bij jouw account horen, krijgt je beheerder een melding in de app.',{exact:false}).waitFor();
+  await page.getByText('Wacht op een tijdelijk wachtwoord van je verenigingsbeheerder.',{exact:true}).waitFor();
+  await page.getByText('Als de ingevulde gegevens bij jouw account horen, krijgt je verenigingsbeheerder een melding in de app.',{exact:false}).waitFor();
   assert.equal(await page.locator('#recoveryEmailLabel').isVisible(),false);
   assert.equal(await page.locator('#recoveryClubLabel').isVisible(),false);
   assert.equal(await page.locator('#passwordRecoveryForm').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(2, 13, 30)');
